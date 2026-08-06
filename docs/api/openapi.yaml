@@ -1,0 +1,215 @@
+openapi: 3.0.3
+info:
+  title: Northstar Billing Integration API
+  version: 1.0.0
+  description: Synthetic API contract for a Technical BA portfolio case study.
+servers:
+  - url: https://api.example.invalid/billing/v1
+paths:
+  /customers:
+    post:
+      summary: Create or update a customer record
+      operationId: upsertCustomer
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Customer'
+      responses:
+        '202':
+          description: Customer accepted
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /usage-events:
+    post:
+      summary: Submit one or more usage events
+      operationId: submitUsageEvents
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              maxItems: 10000
+              items:
+                $ref: '#/components/schemas/UsageEvent'
+      responses:
+        '202':
+          description: Batch accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          description: Conflicting idempotency key or source event
+  /exceptions/{exceptionId}:
+    patch:
+      summary: Assign, correct or change exception status
+      operationId: updateException
+      parameters:
+        - name: exceptionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExceptionUpdate'
+      responses:
+        '200':
+          description: Exception updated
+        '404':
+          description: Exception not found
+  /invoices/{invoiceId}:
+    get:
+      summary: Retrieve invoice status and source links
+      operationId: getInvoice
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Invoice found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceStatus'
+        '404':
+          description: Invoice not found
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 100
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 100
+  responses:
+    ValidationError:
+      description: Request failed validation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    Customer:
+      type: object
+      required: [accountId, legalName, contractId, currency, taxCode]
+      properties:
+        accountId:
+          type: string
+        legalName:
+          type: string
+        contractId:
+          type: string
+        currency:
+          type: string
+          enum: [GBP]
+        taxCode:
+          type: string
+    UsageEvent:
+      type: object
+      required: [sourceSystem, sourceEventId, accountId, serviceId, eventDate, quantity, unit]
+      properties:
+        sourceSystem:
+          type: string
+        sourceEventId:
+          type: string
+        accountId:
+          type: string
+        serviceId:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        quantity:
+          type: number
+          minimum: 0
+        unit:
+          type: string
+    IngestionResponse:
+      type: object
+      required: [batchId, status, receivedCount]
+      properties:
+        batchId:
+          type: string
+        status:
+          type: string
+          enum: [accepted]
+        receivedCount:
+          type: integer
+    ExceptionUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [open, assigned, corrected, resubmitted, closed]
+        owner:
+          type: string
+        resolutionNote:
+          type: string
+    InvoiceStatus:
+      type: object
+      required: [invoiceId, accountId, billingPeriod, status]
+      properties:
+        invoiceId:
+          type: string
+        accountId:
+          type: string
+        billingPeriod:
+          type: string
+        status:
+          type: string
+          enum: [draft, awaiting_approval, approved, issued, exported, reconciled]
+        sourceEventIds:
+          type: array
+          items:
+            type: string
+    ErrorResponse:
+      type: object
+      required: [correlationId, errors]
+      properties:
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [code, message]
+            properties:
+              code:
+                type: string
+              field:
+                type: string
+              message:
+                type: string
+

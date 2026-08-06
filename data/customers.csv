@@ -1,0 +1,5 @@
+account_id,legal_name,contract_id,currency,tax_code,active_from
+ACC-001,Northstar Test Customer One,CON-001,GBP,STANDARD,2026-01-01
+ACC-002,Northstar Test Customer Two,CON-002,GBP,ZERO,2026-02-15
+ACC-003,Northstar Test Customer Three,CON-003,GBP,STANDARD,2026-03-01
+
