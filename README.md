@@ -55,5 +55,4 @@ python -m unittest discover -s tests -v
 
 > Created a synthetic billing-transformation Technical BA case study covering BPMN process mapping, functional requirements, user stories, acceptance criteria, OpenAPI data flows, UAT planning and end-to-end traceability; added automated checks to keep requirement and test identifiers consistent.
 
-Do not describe this project as client work, professional billing experience, workshop facilitation, production implementation or commercial impact.
 
