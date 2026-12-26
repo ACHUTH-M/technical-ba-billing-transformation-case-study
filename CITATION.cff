@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this case study if you use its analysis, diagrams or sample data."
+type: dataset
+title: "Billing Transformation: Technical Business Analysis Case Study"
+authors:
+  - family-names: Mohan
+    given-names: Achuth
+repository-code: https://github.com/ACHUTH-M/technical-ba-billing-transformation-case-study
+year: 2026
+keywords:
+  - business analysis
+  - subscription billing
+  - requirements traceability
+  - user acceptance testing
+  - API integration
